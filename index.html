@@ -6,6 +6,8 @@
 <title>Cutaway – print your own instant photos</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Permanent+Marker&family=Courier+Prime&family=Special+Elite&family=Anton&family=Dancing+Script:wght@500&family=DM+Sans:wght@400;600&family=Indigo&family=Rye&family=Tangerine&family=Fredoka:wght@400;600&family=Sniglet&family=Bungee&family=Medusa+One&family=Neon&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/heic2any@1.6.2/dist/heic2any.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tiff.js@2.2.0/dist/tiff.min.js"></script>
 <style>
 :root{--bg:#ffffff;--panel:#f7f7f5;--ink:#2a1a14;--mute:#6f6f6f;--line:#cfcfcf;--accent:#2a1a14;--accent-ink:#ffffff;--pad:#ececec;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -267,10 +269,8 @@ function fit(){
  const sc=clamp(avail/(p.w*px),.2,1.2);
  document.querySelectorAll('.wrap').forEach(w=>{const s=w.firstChild;s.style.transform='scale('+sc+')';w.style.width=p.w*px*sc+'px';w.style.height=p.h*px*sc+'px'});
 }
-function load(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
- const m=1600,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
- c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-         res({src:c.toDataURL('image/jpeg',.9),aspect:c.width/c.height,zoom:1,ox:0,oy:0,rotate:0,caption:''})};im.onerror=()=>res(null);im.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(file)})}
+function processImage(dataUrl,res){const im=new Image();im.onload=()=>{const m=1600,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res({src:c.toDataURL('image/jpeg',.9),aspect:c.width/c.height,zoom:1,ox:0,oy:0,rotate:0,caption:''})};im.onerror=()=>res(null);im.src=dataUrl}
+function load(file){return new Promise(res=>{const type=file.type.toLowerCase();if(type==='image/heic'||type==='image/heif'){heic2any({blob:file,toType:'image/jpeg',quality:0.9}).then(blob=>{const r=new FileReader();r.onload=()=>processImage(r.result,res);r.onerror=()=>res(null);r.readAsDataURL(blob)}).catch(()=>res(null));return}if(type==='image/tiff'||type==='image/tif'){Tiff.init().then(()=>new Tiff({file:file}).toCanvas()).then(c=>{processImage(c.toDataURL('image/jpeg',.9),res)}).catch(()=>res(null));return}const r=new FileReader();r.onload=()=>processImage(r.result,res);r.onerror=()=>res(null);r.readAsDataURL(file)})}
 $('add').onclick=()=>{S.target=null;$('file').click()};
 $('file').onchange=async e=>{
  const files=[...e.target.files];e.target.value='';if(!files.length)return;
