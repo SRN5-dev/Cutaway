@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cutaway – print your own instant photos</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Permanent+Marker&family=Courier+Prime&family=Special+Elite&family=Anton&family=Dancing+Script:wght@500&family=DM+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Permanent+Marker&family=Courier+Prime&family=Special+Elite&family=Anton&family=Dancing+Script:wght@500&family=DM+Sans:wght@400;600&family=Indigo&family=Rye&family=Tangerine&family=Fredoka:wght@400;600&family=Sniglet&family=Bungee&family=Medusa+One&family=Neon&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
-:root{--bg:#ffffff;--panel:#f7f7f5;--ink:#141414;--mute:#6f6f6f;--line:#cfcfcf;--accent:#141414;--accent-ink:#ffffff;--pad:#ececec;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+:root{--bg:#ffffff;--panel:#f7f7f5;--ink:#2a1a14;--mute:#6f6f6f;--line:#cfcfcf;--accent:#2a1a14;--accent-ink:#ffffff;--pad:#ececec;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "DM Sans",system-ui,sans-serif}
@@ -20,12 +20,16 @@ header{background:var(--accent);border-bottom:1px solid rgba(0,0,0,.08);padding:
 .pills{display:flex;gap:8px;margin-left:auto}
 .pill{font:500 12px "DM Sans",sans-serif;padding:5px 12px;border:1px solid rgba(255,255,255,.35);border-radius:20px;background:rgba(255,255,255,.12);color:var(--accent-ink);cursor:pointer;white-space:nowrap;transition:all .2s}
 .pill:hover{border-color:rgba(255,255,255,.6);background:rgba(255,255,255,.25)}
-.pill.active{background:rgba(255,255,255,.45);border-color:var(--accent-ink)}
+.pill.active{background:var(--accent-ink);color:var(--accent);border-color:var(--accent-ink)}
 .actions{display:flex;gap:8px}
-.actions button{font:500 12px "DM Sans",sans-serif;padding:7px 16px;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:rgba(255,255,255,.15);color:var(--accent-ink);cursor:pointer;transition:all .2s}
-.actions button:hover{border-color:rgba(255,255,255,.6);background:rgba(255,255,255,.3);transform:translateY(-1px)}
-.actions button.p{background:var(--accent-ink);color:var(--accent);border-color:var(--accent-ink);box-shadow:0 2px 6px rgba(0,0,0,.2)}
-.actions button.p:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.seg{display:flex;gap:8px}
+.seg-b{font:500 12px "DM Sans",sans-serif;padding:7px 14px;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:rgba(255,255,255,.12);color:var(--accent-ink);cursor:pointer;transition:all .2s}
+.seg-b.active{background:var(--accent-ink);color:var(--accent);border-color:var(--accent-ink)}
+.seg-b:hover:not(.active){background:rgba(255,255,255,.25);border-color:rgba(255,255,255,.6)}
+.actions button{font:500 12px "DM Sans",sans-serif;padding:7px 18px;border:1px solid rgba(255,255,255,.4);border-radius:20px;background:rgba(255,255,255,.16);color:var(--accent-ink);cursor:pointer;transition:all .2s;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.actions button:hover{border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.28);transform:translateY(-1px);box-shadow:0 4px 10px rgba(0,0,0,.12)}
+.actions button.p{background:var(--accent-ink);color:var(--accent);border-color:var(--accent-ink);box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.actions button.p:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.22)}
 
 /* ---------- controls panel ---------- */
 .controls{background:var(--panel);border-bottom:1px solid var(--line);padding:14px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;z-index:20}
@@ -48,30 +52,31 @@ select:hover{border-color:var(--accent)}
 /* ---------- sheet preview ---------- */
 main{padding:32px 24px;overflow:auto;min-height:60vh}
 .wrap{margin:0 auto 48px}
-.sheet{position:relative;background:#fff;transform-origin:0 0;border:1px solid var(--line);box-shadow:0 10px 40px rgba(0,0,0,.12), 0 0 0 1px rgba(255,255,255,.7) inset;border-radius:2px;overflow:hidden}
-.card{position:absolute;background:#fff}
+.sheet{position:relative;background:#fff;transform-origin:0 0;border:1px solid var(--line);box-shadow:0 14px 48px rgba(0,0,0,.14), 0 0 0 1px rgba(255,255,255,.7) inset;border-radius:2px;overflow:hidden}
+.card{position:absolute;background:#fff;transition:transform .15s,box-shadow .15s}
 .card.drag{cursor:grab}
 .card.drag:active{cursor:grabbing}
 .card.dragging{opacity:.55;border:2px dashed var(--accent)}
 .card.over{background:rgba(20,20,20,.06);outline:2px solid var(--accent);outline-offset:-2px}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.14)}
 .ph{position:absolute;overflow:hidden;background:var(--pad);touch-action:none;cursor:grab;border-radius:1px}
 .ph:active{cursor:grabbing}
 .ph img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none;border-radius:0.5px}
 .tone img{filter:grayscale(1) contrast(1.05)}
-.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;color:#999;font-size:3mm;cursor:pointer;padding:2mm;gap:2mm}
-.empty::before{content:"+";font:700 6mm "DM Sans",sans-serif;color:var(--accent);opacity:.7}
-.cap{position:absolute;left:0;right:0;border:0;background:transparent;text-align:center;font:500 6mm "Caveat","Bradley Hand",cursive;color:#141414;outline:none;padding:0 2mm}
+.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;color:#999;font-size:3mm;cursor:pointer;padding:2mm;gap:2mm;border:1px dashed var(--line);border-radius:1px;background:linear-gradient(180deg,#fff,#f5f5f5)}
+.empty::before{content:"📷";font-size:6mm;color:var(--accent);opacity:.5;margin-bottom:1mm}
+.empty span{font:400 2.6mm "DM Sans",sans-serif;color:#b0b0b0}
+.cap{position:absolute;left:0;right:0;border:0;background:#fafafa;text-align:center;font:500 6mm "Caveat","Bradley Hand",cursive;color:#141414;outline:none;padding:0 2mm;border-radius:2mm;box-shadow:inset 0 0.5mm 1mm rgba(0,0,0,.04)}
 .cap::placeholder{color:#a3a3a3}
 .cap:focus{outline:1px solid var(--accent);background:#fff;border-radius:2px}
 .tools{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;gap:1mm;opacity:0;transition:all .2s;pointer-events:auto}
 .ph:hover .tools,.ph:focus-within .tools{opacity:1}
 .tools button{padding:0;width:5.5mm;height:5.5mm;font-size:3.2mm;line-height:1;border-radius:50%;background:rgba(20,20,20,.85);color:#fff;border:0;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .1s}
 .tools button:active{transform:scale(.9)}
-.cut{position:absolute;pointer-events:none;border:0 dashed #8a8a8a}
-.cut.v{width:0;border-left-width:.25mm}
-.cut.h{height:0;border-top-width:.25mm}
-.tag{position:absolute;left:4mm;top:4mm;font:600 3.4mm "Caveat","Bradley Hand",cursive;color:#141414;padding:1.4mm 2.6mm;border-radius:3mm;background:#fff;box-shadow:0 0.5mm 1mm rgba(0,0,0,.08)}
-.qot{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font:600 3.8mm/1.2 "Caveat","Bradley Hand",cursive;color:#141414;padding:0 6mm}
+.cut{position:absolute;pointer-events:none;border:0 dashed #6a6a6a}
+.cut.v{width:0;border-left-width:.35mm}
+.cut.h{height:0;border-top-width:.35mm}
+.qot{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font:600 4.2mm/1.35 "Caveat","Bradley Hand",cursive;color:#5a5a5a;padding:0 8mm;font-style:italic}
 .ph:focus{outline:none}
 .previewing .empty,.previewing .tools{display:none}
 .previewing .cap{pointer-events:none}
@@ -80,8 +85,9 @@ main{padding:32px 24px;overflow:auto;min-height:60vh}
 
 
 /* ---------- footer note ---------- */
-.foot{padding:20px 24px;font-size:12px;color:var(--mute);border-top:1px solid var(--line);text-align:center;letter-spacing:.02em;background:var(--bg)}
-.foot b{color:var(--ink);font-weight:600}
+.foot{padding:24px 24px 32px;font-size:12px;color:var(--mute);border-top:1px solid var(--line);text-align:center;letter-spacing:.06em;background:var(--bg)}
+.foot::before{content:"📷 ";display:inline;font-size:14px;margin-right:6px;opacity:.6}
+.foot b{color:var(--ink);font-weight:600;letter-spacing:.08em}
 
 /* ---------- print ---------- */
 @media print{
@@ -102,10 +108,10 @@ main{padding:32px 24px;overflow:auto;min-height:60vh}
 <body>
 <header class="noprint">
  <div class="bar">
-  <div class="brand"><svg viewBox="0 0 64 64" role="img" aria-label="Cutaway logo"><rect x="3" y="3" width="58" height="58" rx="4" fill="none" stroke="#e4572e" stroke-width="1.8" stroke-dasharray="4 3"/><g transform="rotate(-8 32 32)"><rect x="13" y="8" width="38" height="48" rx="3" fill="#fffdf8" stroke="#1f1b16" stroke-width="2.4"/><rect x="17" y="12" width="30" height="27" rx="1.5" fill="#e4572e"/><circle cx="26" cy="21" r="4" fill="#f6b73c"/><path d="M17 39v-7l8-7 7 6 5-4 10 8v4z" fill="#2a1a14" opacity=".85"/><path d="M32 53c-6-4.5-6-8.5-3-8.5 1.5 0 2.5.8 3 1.8.5-1 1.5-1.8 3-1.8 3 0 3 4-3 8.5z" fill="#e4572e"/></g></svg><span>Cutaway</span></div>
+  <div class="brand"><svg viewBox="0 0 64 64" role="img" aria-label="Cutaway logo"><rect x="3" y="3" width="58" height="58" rx="4" fill="none" stroke="#e4572e" stroke-width="1.8" stroke-dasharray="4 3"/><g transform="rotate(-8 32 32)"><rect x="13" y="8" width="38" height="48" rx="3" fill="#fffdf8" stroke="#1f1b16" stroke-width="2.4"/><rect x="17" y="12" width="30" height="27" rx="1.5" fill="#e4572e"/><path d="M17 39v-7l8-7 7 6 5-4 10 8v4z" fill="#2a1a14" opacity=".85"/><path d="M32 53c-6-4.5-6-8.5-3-8.5 1.5 0 2.5.8 3 1.8.5-1 1.5-1.8 3-1.8 3 0 3 4-3 8.5z" fill="#e4572e"/></g></svg><span>Cutaway</span></div>
   <div class="pills" id="paperPills"></div>
   <div class="actions">
-   <button id="preview">PREVIEW</button>
+   <div class="seg"><button id="preview" class="seg-b active">EDIT</button><button class="seg-b">PREVIEW</button></div>
    <button id="download">DOWNLOAD</button>
    <button class="p" id="print">PRINT</button>
   </div>
@@ -124,12 +130,11 @@ main{padding:32px 24px;overflow:auto;min-height:60vh}
   <span class="g">Look</span>
   <div><label class="chk"><input type="checkbox" id="guides" checked> Cut guides</label></div>
   <div><label class="chk"><input type="checkbox" id="tone"> Black &amp; white</label></div>
-  <div><label class="f">Caption font
-   <select id="cfont"><option value="Caveat">Caveat (handwritten)</option><option value="Permanent Marker">Permanent Marker</option><option value="Courier Prime">Courier Prime</option><option value="Special Elite">Special Elite</option><option value="Anton">Anton</option><option value="Dancing Script">Dancing Script</option></select></label></div>
+ <div><label class="f">Caption font
+  <select id="cfont"><option value="Caveat">Caveat (handwritten)</option><option value="Permanent Marker">Permanent Marker</option><option value="Courier Prime">Courier Prime</option><option value="Special Elite">Special Elite</option><option value="Anton">Anton</option><option value="Dancing Script">Dancing Script</option><option value="Indigo">Indigo (handwritten)</option><option value="Rye">Rye (vintage poster)</option><option value="Tangerine">Tangerine (elegant script)</option><option value="Fredoka">Fredoka (rounded)</option><option value="Sniglet">Sniglet (rounded bold)</option><option value="Bungee">Bungee (retro bold)</option><option value="Medusa One">Medusa One (decorative)</option><option value="Neon">Neon (neon sign)</option></select></label></div>
  </div>
  <div class="group acts">
   <button class="p" id="add">+ Add photos</button>
-  <button id="page">+ Add page</button>
   <button id="clear">Clear all</button>
  </div>
 </div>
@@ -150,7 +155,7 @@ const STORAGE='cutaway-design';
 function saveState(){try{localStorage.setItem(STORAGE,JSON.stringify({fmt:S.fmt,paper:S.paper,guides:S.guides,tone:S.tone,film:S.film,cfont:S.cfont,pages:S.pages,slots:S.slots}))}catch(e){}}
 function loadState(){try{const s=JSON.parse(localStorage.getItem(STORAGE)||'null');if(s){Object.assign(S,{fmt:s.fmt,paper:s.paper,guides:s.guides,tone:s.tone,film:s.film||'none',cfont:s.cfont,pages:s.pages||1,slots:s.slots||[]})}}catch(e){}}
 /* base caption size (mm) per font, since the fonts differ a lot in width */
-const FONTSIZE={'Caveat':6,'Permanent Marker':5,'Courier Prime':4.6,'Special Elite':4.6,'Anton':5.4,'Dancing Script':6.2};
+const FONTSIZE={'Caveat':6,'Permanent Marker':5,'Courier Prime':4.6,'Special Elite':4.6,'Anton':5.4,'Dancing Script':6.2,'Indigo':6,'Rye':5,'Tangerine':5,'Fredoka':4.6,'Sniglet':4.6,'Bungee':5,'Medusa One':5,'Neon':5};
 const FILM={none:'none',provia:'contrast(1.05) saturate(1.05)',velvia:'contrast(1.15) saturate(1.35)',astia:'contrast(0.95) saturate(0.95)','classic-chrome':'contrast(1.05) saturate(0.85)','classic-negative':'contrast(1.1) saturate(0.9)',eterna:'contrast(0.9) saturate(0.85)',acros:'grayscale(1) contrast(1.05)'};
 const fontStack=n=>'"'+n+'", "Bradley Hand", cursive';
 function fitCap(inp){let sz=FONTSIZE[S.cfont]||6,g=0;inp.style.fontSize=sz+'mm';
@@ -160,7 +165,7 @@ function layout(){const f=FMT[S.fmt],p=PAPER[S.paper],m=8;const cols=Math.max(1,
 function place(s,f){let w,h;const ar=s.aspect;if(ar>f.iw/f.ih){h=f.ih*s.zoom;w=h*ar}else{w=f.iw*s.zoom;h=w/ar}
  s.ox=clamp(s.ox,-(w-f.iw)/2,(w-f.iw)/2);s.oy=clamp(s.oy,-(h-f.ih)/2,(h-f.ih)/2);
  return{w,h,l:(f.iw-w)/2+s.ox,t:(f.ih-h)/2+s.oy}}
-function apply(img,s,f){const q=place(s,f);let filter=FILM[S.film]||'none';if(S.tone)filter='grayscale(1) contrast(1.05)';Object.assign(img.style,{width:q.w+'mm',height:q.h+'mm',left:q.l+'mm',top:q.t+'mm',filter})}
+function apply(img,s,f){const q=place(s,f);let filter=FILM[S.film]||'none';if(S.tone)filter='grayscale(1) contrast(1.05)';Object.assign(img.style,{width:q.w+'mm',height:q.h+'mm',left:q.l+'mm',top:q.t+'mm',filter,transform:'rotate('+(s.rotate||0)+'deg)'})}
 const QUOTES=[
  "The best thing about a picture is that it never changes, even when the people in it do.",
  "Photography is the story I fail to put into words.",
@@ -177,12 +182,31 @@ const QUOTES=[
  "Every photograph is a promise to remember.",
  "The whole point of taking pictures is so that you don't have to explain things with words.",
  "Light makes photography. Embrace it. Admire it. Love it.",
+ "A camera is a save button for the mind's eye.",
+ "Photography is the only language that can be understood anywhere in the world.",
+ "You don't take a photograph, you make it.",
+ "The camera sees more than the eye, and in ways the eye cannot.",
+ "Photography is a way of feeling, of touching, of loving.",
+ "What I like about photographs is that they capture a moment that's gone forever.",
+ "There are always two people in every picture: the photographer and the viewer.",
+ "A photograph is the pause button of life.",
+ "It's not about the camera, it's about what you see.",
+ "Photography is the art of frozen time.",
+ "A good photograph is knowing where to stand.",
+ "We make photographs to understand what our lives mean to us.",
+ "The best camera is the one that's with you.",
+ "A photograph can be an instant of life captured for eternity.",
+ "Taking an image, freezing a moment, reveals how rich reality truly is.",
+ "Photography is the beauty of life, captured.",
+ "To take a photograph is to align the head, the eye, and the heart.",
+ "A photograph is not an accident; it is a concept.",
+ "In photography, the smallest thing can be a great subject.",
 ];
 function render(){
  const L=layout(),{f,p,cols,rows,per}=L;
  let last=-1;S.slots.forEach((s,i)=>{if(s)last=i});
- const pages=Math.max(S.pages,Math.ceil((last+1)/per),1);S.pages=pages;
- $('pagecss').textContent='@page{size:'+p.w+'mm '+p.h+'mm;margin:0}';
+  const pages=Math.max(S.pages,Math.ceil((last+1)/per),1);S.pages=pages;
+  $('pagecss').textContent='@page{size:'+p.w+'mm '+p.h+'mm;margin:0}';
  const main=$('main');main.innerHTML='';
  const x0=(p.w-cols*f.w)/2,y0=(p.h-rows*f.h)/2;
  for(let pg=0;pg<pages;pg++){
@@ -204,16 +228,16 @@ function render(){
    if(s){
     const img=document.createElement('img');img.src=s.src;img.draggable=false;apply(img,s,f);ph.appendChild(img);
     const t=document.createElement('div');t.className='tools';
-    [['−',()=>{s.zoom=Math.max(1,s.zoom-.15);apply(img,s,f)}],['+',()=>{s.zoom=Math.min(4,s.zoom+.15);apply(img,s,f)}],['×',()=>{S.slots[idx]=null;render()}]].forEach(([l,fn])=>{const b=document.createElement('button');b.textContent=l;b.onpointerdown=e=>e.stopPropagation();b.onclick=fn;t.appendChild(b)});
+    [['−',()=>{s.zoom=Math.max(1,s.zoom-.15);apply(img,s,f)}],['+',()=>{s.zoom=Math.min(4,s.zoom+.15);apply(img,s,f)}],['↻',()=>{s.rotate=(s.rotate||0)+15;apply(img,s,f)}],['×',()=>{S.slots[idx]=null;render()}]].forEach(([l,fn])=>{const b=document.createElement('button');b.textContent=l;b.onpointerdown=e=>e.stopPropagation();b.onclick=fn;t.appendChild(b)});
     ph.appendChild(t);ph.tabIndex=0;
     ph.onpointerdown=e=>{ph.setPointerCapture(e.pointerId);const k=f.iw/ph.getBoundingClientRect().width;let lx=e.clientX,ly=e.clientY;
      ph.onpointermove=m=>{s.ox+=(m.clientX-lx)*k;s.oy+=(m.clientY-ly)*k;lx=m.clientX;ly=m.clientY;apply(img,s,f)};
      ph.onpointerup=ph.onpointercancel=()=>{ph.onpointermove=null}};
     ph.onwheel=e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();s.zoom=clamp(s.zoom*(e.deltaY<0?1.08:.93),1,4);apply(img,s,f)};
-   }else{
-    const em=document.createElement('div');em.className='empty';em.textContent='+ photo';
-    em.onclick=()=>{S.target=idx;$('file').click()};ph.appendChild(em);ph.style.cursor='default';
-   }
+    }else{
+     const em=document.createElement('div');em.className='empty';em.innerHTML='<span>tap to add photo</span>';
+     em.onclick=()=>{S.target=idx;$('file').click()};ph.appendChild(em);ph.style.cursor='default';
+    }
    card.appendChild(ph);
    if(s){
     const cap=document.createElement('input');cap.className='cap';cap.placeholder='write something…';cap.maxLength=40;
@@ -228,8 +252,8 @@ function render(){
    const ext=4;
    for(let c=0;c<=cols;c++){const d=document.createElement('div');d.className='cut v';Object.assign(d.style,{left:x0+c*f.w+'mm',top:Math.max(0,y0-ext)+'mm',height:rows*f.h+2*Math.min(ext,y0)+'mm'});sh.appendChild(d)}
    for(let r=0;r<=rows;r++){const d=document.createElement('div');d.className='cut h';Object.assign(d.style,{top:y0+r*f.h+'mm',left:Math.max(0,x0-ext)+'mm',width:cols*f.w+2*Math.min(ext,x0)+'mm'});sh.appendChild(d)}
-    if(y0>=10){const tg=document.createElement('div');tg.className='tag';tg.style.left=x0+'mm';tg.style.top=Math.max(1,(y0-8)/2)+'mm';tg.textContent='✂ cut along dashed lines';sh.appendChild(tg)}
   }
+  if(y0>=10){const tg=document.createElement('div');tg.className='qot';Object.assign(tg.style,{left:x0+'mm',width:cols*f.w+'mm',top:Math.max(1,(y0-8)/2)+'mm',height:'auto',padding:0});tg.textContent='✂ cut along dashed lines';sh.appendChild(tg)}
   if(y0>=12){const qq=document.createElement('div');qq.className='qot';Object.assign(qq.style,{left:x0+'mm',width:cols*f.w+'mm',bottom:'0',height:y0+'mm'});qq.textContent='“'+QUOTES[(pg+S.qseed)%QUOTES.length]+'”';sh.appendChild(qq)}
   wrap.appendChild(sh);main.appendChild(wrap);
  }
@@ -246,7 +270,7 @@ function fit(){
 function load(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
  const m=1600,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
  c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-    res({src:c.toDataURL('image/jpeg',.9),aspect:c.width/c.height,zoom:1,ox:0,oy:0,caption:''})};im.onerror=()=>res(null);im.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(file)})}
+         res({src:c.toDataURL('image/jpeg',.9),aspect:c.width/c.height,zoom:1,ox:0,oy:0,rotate:0,caption:''})};im.onerror=()=>res(null);im.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(file)})}
 $('add').onclick=()=>{S.target=null;$('file').click()};
 $('file').onchange=async e=>{
  const files=[...e.target.files];e.target.value='';if(!files.length)return;
@@ -261,7 +285,6 @@ $('guides').onchange=e=>{S.guides=e.target.checked;render()};
 $('tone').onchange=e=>{S.tone=e.target.checked;render()};
 $('film').onchange=e=>{S.film=e.target.value;render()};
 $('cfont').onchange=e=>{S.cfont=e.target.value;render()};
-$('page').onclick=()=>{S.pages++;render()};
 $('clear').onclick=()=>{S.slots=[];S.pages=1;render()};
 $('print').onclick=()=>print();
 
@@ -274,7 +297,8 @@ Object.entries(PAPER).forEach(([k,v])=>{
 });
 
 /* preview: hide editing chrome, show the sheet as it will print */
-$('preview').onclick=e=>{const on=document.body.classList.toggle('previewing');e.currentTarget.textContent=on?'EDIT':'PREVIEW'};
+const previewBtns=document.querySelector('.seg').querySelectorAll('.seg-b');
+$('preview').onclick=e=>{const on=document.body.classList.toggle('previewing');previewBtns.forEach((b,i)=>b.classList.toggle('active',i===(!on?0:1)))};
 
 /* download: every page as a 300-dpi JPG */
 function grayscale(src){return new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height),a=d.data;
